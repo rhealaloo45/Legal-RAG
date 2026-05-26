@@ -1,0 +1,9 @@
+flask
+pymupdf
+tiktoken
+chromadb
+sentence-transformers
+rank_bm25
+openai
+requests
+python-dotenv

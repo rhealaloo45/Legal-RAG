@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+.env.local
+
+# Database / Vector Store
+chroma_db/
+
+# Logs and traces
+traces/
+*.log
+
+# Uploads and Data
+uploads/
+Legal AI Tool - Tata Group/
+
+# OS generated files
+.DS_Store
+Thumbs.db

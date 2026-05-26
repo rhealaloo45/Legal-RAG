@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tata Group Legal AI Assistant</title>
+    <meta name="description" content="AI-powered legal research assistant for Tata Group documents with zero-hallucination guarantees.">
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =============================================
+           DESIGN SYSTEM
+           ============================================= */
+        :root {
+            --bg-color: #0b0f19;
+            --bg-secondary: #111827;
+            --card-bg: rgba(22, 28, 45, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --accent-primary-glow: rgba(99, 102, 241, 0.25);
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --accent-danger: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --font-family-title: 'Outfit', sans-serif;
+            --font-family-body: 'Inter', sans-serif;
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.15);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family-body);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* =============================================
+           BACKGROUND AMBIENT GRADIENTS
+           ============================================= */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse 80% 50% at 10% 10%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse 40% 60% at 50% 50%, rgba(99, 102, 241, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =============================================
+           LAYOUT
+           ============================================= */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =============================================
+           HEADER
+           ============================================= */
+        .header {
+            text-align: center;
+            padding: 1.5rem 1rem 1rem;
+            flex-shrink: 0;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .header-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .header-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), #818cf8);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .header h1 {
+            font-family: var(--font-family-title);
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 50%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-subtitle {
+            color: var(--text-dim);
+            font-size: 0.82rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        .corpus-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #6ee7b7;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .corpus-badge .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        /* =============================================
+           CHAT AREA
+           ============================================= */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.5rem 1rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        .chat-area::-webkit-scrollbar { width: 5px; }
+        .chat-area::-webkit-scrollbar-track { background: transparent; }
+        .chat-area::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+        .chat-area::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+        /* Welcome state */
+        .welcome-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            animation: fadeIn 0.8s ease;
+            padding: 2rem;
+        }
+
+        .welcome-icon {
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .welcome-title {
+            font-family: var(--font-family-title);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .welcome-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            max-width: 480px;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .suggestion-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            max-width: 600px;
+        }
+
+        .suggestion-chip {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-family: var(--font-family-body);
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(99, 102, 241, 0.18);
+            border-color: rgba(99, 102, 241, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Message Bubbles */
+        .message {
+            display: flex;
+            gap: 0.75rem;
+            max-width: 100%;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .message-user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .avatar-user {
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .avatar-ai {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .message-body {
+            max-width: 75%;
+            min-width: 0;
+        }
+
+        .message-user .message-body {
+            text-align: right;
+        }
+
+        .message-bubble {
+            padding: 0.9rem 1.15rem;
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            line-height: 1.7;
+            white-space: pre-line;
+            word-wrap: break-word;
+        }
+
+        .bubble-user {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.12));
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-bottom-right-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .bubble-ai {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-bottom-left-radius: 4px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* AI response metadata */
+        .response-meta {
+            margin-top: 0.6rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .meta-badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .meta-confidence {
+            border: 1px solid;
+        }
+
+        .meta-confidence-high {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .meta-confidence-med {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fcd34d;
+        }
+
+        .meta-confidence-low {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .meta-sources {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+        }
+
+        .meta-trace {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .meta-trace:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+        }
+
+        /* Citation Badges */
+        .citation-badge {
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+            padding: 0.1rem 0.4rem;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            cursor: help;
+            display: inline-flex;
+            align-items: center;
+            margin: 0 0.1rem;
+            white-space: nowrap;
+            transition: var(--transition-smooth);
+        }
+
+        .citation-badge:hover {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.7);
+        }
+
+        .citation-badge-invalid {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: rgba(239, 68, 68, 0.4) !important;
+            color: #fca5a5 !important;
+        }
+
+        /* Warning banners inside messages */
+        .inline-warning {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .inline-warning-insufficient {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            color: #fbd38d;
+        }
+
+        .inline-warning-citations {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        /* Sources expandable section */
+        .sources-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.6rem;
+            padding: 0.45rem 0.7rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .sources-toggle:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .sources-toggle-icon {
+            transition: var(--transition-smooth);
+            font-size: 0.7rem;
+        }
+
+        .sources-toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .sources-list {
+            display: none;
+            margin-top: 0.4rem;
+            padding: 0.5rem 0;
+        }
+
+        .sources-list.open {
+            display: block;
+        }
+
+        .source-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.35rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: var(--transition-smooth);
+        }
+
+        .source-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .source-item-name {
+            color: #d1d5db;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 85%;
+        }
+
+        /* Trace drawer (modal-style) */
+        .trace-drawer-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .trace-drawer-overlay.open {
+            display: flex;
+        }
+
+        .trace-drawer {
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .trace-drawer::-webkit-scrollbar { width: 5px; }
+        .trace-drawer::-webkit-scrollbar-track { background: transparent; }
+        .trace-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+        .trace-drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .trace-drawer-header h3 {
+            font-family: var(--font-family-title);
+            font-size: 1.1rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .trace-close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .trace-close-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-danger);
+        }
+
+        .trace-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            font-size: 0.82rem;
+            position: relative;
+            padding-left: 1.25rem;
+        }
+
+        .trace-timeline::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            bottom: 4px;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .trace-step {
+            position: relative;
+        }
+
+        .trace-step::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 4px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-primary);
+        }
+
+        .trace-step-name {
+            font-weight: 500;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .trace-step-details {
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.5rem 0;
+        }
+
+        .typing-indicator span {
+            width: 7px;
+            height: 7px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        /* =============================================
+           INPUT BAR
+           ============================================= */
+        .input-bar {
+            flex-shrink: 0;
+            padding: 0.75rem 1rem 1.25rem;
+            background: linear-gradient(to top, var(--bg-color) 60%, transparent);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: rgba(17, 24, 39, 0.9);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15), 0 4px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: var(--font-family-body);
+            font-size: 0.92rem;
+            outline: none;
+            min-width: 0;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-dim);
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent-primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent-primary-hover);
+            transform: scale(1.05);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .send-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        /* =============================================
+           ANIMATIONS
+           ============================================= */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* =============================================
+           RESPONSIVE
+           ============================================= */
+        @media (max-width: 600px) {
+            .message-body { max-width: 88%; }
+            .header h1 { font-size: 1.35rem; }
+            .suggestion-chips { gap: 0.35rem; }
+            .suggestion-chip { font-size: 0.72rem; padding: 0.4rem 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-logo">
+                <div class="header-logo-icon">⚖️</div>
+                <h1>Tata Legal AI</h1>
+            </div>
+            <div class="header-subtitle">Zero-Hallucination Legal Research Assistant</div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem; justify-content: center;">
+                <button onclick="newChat()" class="suggestion-chip" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.25); color: #6ee7b7;">➕ New Chat</button>
+                <button onclick="freshIngest()" class="suggestion-chip" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.25); color: #fcd34d;">🔄 Fresh Ingest</button>
+            </div>
+            <div class="corpus-badge" id="corpus-badge">
+                <span class="pulse-dot"></span>
+                <span id="corpus-status">Loading corpus...</span>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chat-area">
+            <div class="welcome-state" id="welcome-state">
+                <div class="welcome-icon">⚖️</div>
+                <div class="welcome-title">Ask about Tata Group Legal Documents</div>
+                <div class="welcome-desc">
+                    Query across NDAs, Service Agreements, Shareholder Agreements, Joint Ventures, Court Cases, Judgments, and Legal Opinions — all grounded in source evidence.
+                </div>
+                <div class="suggestion-chips">
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">What are the key termination clauses in the NDAs?</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">Summarize the shareholder agreement dispute provisions</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">What confidentiality obligations exist across service agreements?</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">Key findings in the Tata brand judgments?</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="input-bar">
+            <div class="input-wrapper">
+                <input type="text" 
+                       id="query-input" 
+                       class="input-field" 
+                       placeholder="Ask a legal question about Tata Group documents..." 
+                       onkeydown="if(event.key==='Enter' && !event.shiftKey) { event.preventDefault(); sendQuery(); }"
+                       autocomplete="off">
+                <button class="send-btn" id="send-btn" onclick="sendQuery()" title="Send query">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trace Drawer (Modal) -->
+    <div class="trace-drawer-overlay" id="trace-overlay" onclick="closeTrace(event)">
+        <div class="trace-drawer" onclick="event.stopPropagation()">
+            <div class="trace-drawer-header">
+                <h3>🔬 Pipeline Trace</h3>
+                <button class="trace-close-btn" onclick="closeTraceModal()">✕</button>
+            </div>
+            <div class="trace-timeline" id="trace-timeline">
+                <div style="color: var(--text-muted); font-size: 0.85rem;">Loading trace data...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isQuerying = false;
+        let messageCounter = 0;
+
+        // On load, check corpus status
+        document.addEventListener("DOMContentLoaded", () => {
+            loadCorpusStatus();
+            document.getElementById("query-input").focus();
+        });
+
+        async function loadCorpusStatus() {
+            try {
+                const res = await fetch("/docs");
+                const docs = await res.json();
+                const badge = document.getElementById("corpus-status");
+                if (docs && docs.length > 0) {
+                    const totalChunks = docs.reduce((sum, d) => sum + d.chunk_count, 0);
+                    badge.textContent = `${docs.length} documents · ${totalChunks.toLocaleString()} chunks indexed`;
+                } else {
+                    badge.textContent = "No documents indexed yet";
+                    document.getElementById("corpus-badge").style.borderColor = "rgba(245, 158, 11, 0.3)";
+                    document.getElementById("corpus-badge").style.background = "rgba(245, 158, 11, 0.1)";
+                    document.getElementById("corpus-badge").style.color = "#fcd34d";
+                }
+            } catch (e) {
+                document.getElementById("corpus-status").textContent = "Could not load corpus status";
+            }
+        }
+
+        function newChat() {
+            const chatArea = document.getElementById("chat-area");
+            chatArea.innerHTML = `
+            <div class="welcome-state" id="welcome-state">
+                <div class="welcome-icon">⚖️</div>
+                <div class="welcome-title">Ask about Tata Group Legal Documents</div>
+                <div class="welcome-desc">
+                    Query across NDAs, Service Agreements, Shareholder Agreements, Joint Ventures, Court Cases, Judgments, and Legal Opinions — all grounded in source evidence.
+                </div>
+                <div class="suggestion-chips">
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">What are the key termination clauses in the NDAs?</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">Summarize the shareholder agreement dispute provisions</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">What confidentiality obligations exist across service agreements?</button>
+                    <button class="suggestion-chip" onclick="useSuggestion(this)">Key findings in the Tata brand judgments?</button>
+                </div>
+            </div>`;
+            document.getElementById("query-input").value = "";
+            document.getElementById("query-input").focus();
+        }
+
+        async function freshIngest() {
+            if (!confirm("This will clear the entire database and re-ingest all documents in the background. It may take several minutes due to OCR processing. Continue?")) return;
+            
+            const badge = document.getElementById("corpus-status");
+            badge.textContent = "Clearing & Re-ingesting... (Check server logs)";
+            document.getElementById("corpus-badge").style.borderColor = "rgba(245, 158, 11, 0.5)";
+            document.getElementById("corpus-badge").style.color = "#fcd34d";
+            
+            try {
+                const response = await fetch("/ingest/refresh", { method: "POST" });
+                if (response.ok) {
+                    alert("Refresh complete! Loading new corpus status.");
+                    loadCorpusStatus();
+                } else {
+                    alert("Error during ingestion. Check server logs.");
+                    loadCorpusStatus();
+                }
+            } catch (err) {
+                alert("Failed to reach server.");
+                loadCorpusStatus();
+            }
+        }
+
+        function useSuggestion(el) {
+            document.getElementById("query-input").value = el.textContent;
+            sendQuery();
+        }
+
+        async function sendQuery() {
+            const input = document.getElementById("query-input");
+            const queryText = input.value.trim();
+            if (!queryText || isQuerying) return;
+
+            isQuerying = true;
+            document.getElementById("send-btn").disabled = true;
+
+            // Hide welcome
+            const welcome = document.getElementById("welcome-state");
+            if (welcome) welcome.remove();
+
+            // Add user message
+            addUserMessage(queryText);
+            input.value = "";
+
+            // Show typing indicator
+            const typingId = showTypingIndicator();
+
+            try {
+                const response = await fetch("/query", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: queryText })
+                });
+
+                const data = await response.json();
+                removeTypingIndicator(typingId);
+
+                if (!response.ok) {
+                    addErrorMessage(data.detail || data.error || "Query failed");
+                } else {
+                    addAIMessage(data);
+                }
+            } catch (err) {
+                removeTypingIndicator(typingId);
+                addErrorMessage("Network error. Please check the server connection.");
+            } finally {
+                isQuerying = false;
+                document.getElementById("send-btn").disabled = false;
+                input.focus();
+            }
+        }
+
+        function addUserMessage(text) {
+            const chatArea = document.getElementById("chat-area");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message message-user";
+            msgDiv.innerHTML = `
+                <div class="message-avatar avatar-user">👤</div>
+                <div class="message-body">
+                    <div class="message-bubble bubble-user">${escapeHtml(text)}</div>
+                </div>
+            `;
+            chatArea.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function addAIMessage(data) {
+            const chatArea = document.getElementById("chat-area");
+            const msgId = `msg-${++messageCounter}`;
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message message-ai";
+            msgDiv.id = msgId;
+
+            // Build warnings
+            let warningsHtml = "";
+            if (data.insufficient_evidence) {
+                warningsHtml += `
+                    <div class="inline-warning inline-warning-insufficient">
+                        <span>⚠️</span>
+                        <span><strong>Insufficient Evidence:</strong> Generation was blocked to prevent hallucination.</span>
+                    </div>
+                `;
+            }
+            if (data.invalid_citations && data.invalid_citations.length > 0) {
+                warningsHtml += `
+                    <div class="inline-warning inline-warning-citations">
+                        <span>🛑</span>
+                        <span><strong>Citation Warning:</strong> ${data.invalid_citations.length} phantom citation(s) detected.</span>
+                    </div>
+                `;
+            }
+
+            // Process answer text with citation badges
+            let answerHtml = processAnswerCitations(data.answer, data.invalid_citations || []);
+
+            // Confidence badge
+            const conf = data.confidence || 0;
+            let confClass = "meta-confidence-low";
+            if (conf >= 0.7) confClass = "meta-confidence-high";
+            else if (conf >= 0.45) confClass = "meta-confidence-med";
+
+            // Sources section
+            const citations = data.citations || [];
+            let sourcesHtml = "";
+            if (citations.length > 0) {
+                const srcId = `sources-${messageCounter}`;
+                const itemsHtml = citations.map(c => `
+                    <div class="source-item">
+                        <span class="source-item-name" title="${escapeHtml(c.filename)}">${escapeHtml(c.filename)}</span>
+                        <span>Chunk ${c.chunk_index}</span>
+                    </div>
+                `).join("");
+                
+                sourcesHtml = `
+                    <div class="sources-toggle" onclick="toggleSources('${srcId}', this)">
+                        <span class="sources-toggle-icon" id="${srcId}-icon">▼</span>
+                        <span>View ${citations.length} source${citations.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <div class="sources-list" id="${srcId}">
+                        ${itemsHtml}
+                    </div>
+                `;
+            }
+
+            // Trace link
+            const traceHtml = data.trace_id
+                ? `<span class="meta-badge meta-trace" onclick="openTrace('${data.trace_id}')">🔬 Trace</span>`
+                : "";
+
+            msgDiv.innerHTML = `
+                <div class="message-avatar avatar-ai">⚖️</div>
+                <div class="message-body">
+                    ${warningsHtml}
+                    <div class="message-bubble bubble-ai">${answerHtml}</div>
+                    <div class="response-meta">
+                        <span class="meta-badge meta-confidence ${confClass}">Confidence: ${conf.toFixed(2)}</span>
+                        <span class="meta-badge meta-sources">📑 ${citations.length} source${citations.length !== 1 ? 's' : ''}</span>
+                        ${traceHtml}
+                    </div>
+                    ${sourcesHtml}
+                </div>
+            `;
+
+            chatArea.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function addErrorMessage(errorText) {
+            const chatArea = document.getElementById("chat-area");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message message-ai";
+            msgDiv.innerHTML = `
+                <div class="message-avatar avatar-ai">⚖️</div>
+                <div class="message-body">
+                    <div class="inline-warning inline-warning-citations">
+                        <span>❌</span>
+                        <span>${escapeHtml(errorText)}</span>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function processAnswerCitations(answer, invalidCitations) {
+            let html = escapeHtml(answer);
+            const invalidSet = new Set(
+                invalidCitations.map(c => `${c.filename},${c.chunk_index}`)
+            );
+
+            const regex = /\[SOURCE:\s*([^,\]\n]+?),\s*(\d+?)\s*\]/g;
+            html = html.replace(regex, (match, fn, ci) => {
+                const cleanFn = fn.trim();
+                const cleanCi = ci.trim();
+                const key = `${cleanFn},${cleanCi}`;
+                const isInvalid = invalidSet.has(key);
+                
+                const badgeClass = isInvalid ? "citation-badge citation-badge-invalid" : "citation-badge";
+                const titleText = isInvalid ? "PHANTOM CITATION: Source not in retrieved chunks" : `Source: ${cleanFn} (Chunk: ${cleanCi})`;
+                const displayLabel = isInvalid ? `⚠️ ${cleanFn}` : `📚 ${cleanFn}`;
+                
+                return `<span class="${badgeClass}" title="${titleText}">${displayLabel}</span>`;
+            });
+
+            return html;
+        }
+
+        function showTypingIndicator() {
+            const chatArea = document.getElementById("chat-area");
+            const id = `typing-${Date.now()}`;
+            const div = document.createElement("div");
+            div.className = "message message-ai";
+            div.id = id;
+            div.innerHTML = `
+                <div class="message-avatar avatar-ai">⚖️</div>
+                <div class="message-body">
+                    <div class="message-bubble bubble-ai">
+                        <div class="typing-indicator">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function toggleSources(id, toggleEl) {
+            const list = document.getElementById(id);
+            const icon = document.getElementById(id + "-icon");
+            if (list.classList.contains("open")) {
+                list.classList.remove("open");
+                icon.classList.remove("open");
+            } else {
+                list.classList.add("open");
+                icon.classList.add("open");
+            }
+        }
+
+        // Trace modal
+        async function openTrace(traceId) {
+            document.getElementById("trace-overlay").classList.add("open");
+            const timeline = document.getElementById("trace-timeline");
+            timeline.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 1rem 0;">Loading trace data...</div>';
+
+            try {
+                const res = await fetch(`/trace/${traceId}`);
+                if (!res.ok) throw new Error();
+                const trace = await res.json();
+                const lat = trace.latency_ms || {};
+
+                timeline.innerHTML = `
+                    <div class="trace-step">
+                        <div class="trace-step-name">
+                            <span>1. Hybrid Retrieval (BM25 + Vector)</span>
+                            <span>${lat.retrieval ? lat.retrieval + 'ms' : 'N/A'}</span>
+                        </div>
+                        <div class="trace-step-details">
+                            BM25: ${trace.bm25_top5 ? trace.bm25_top5.length : 0} | Vector: ${trace.vector_top5 ? trace.vector_top5.length : 0} | RRF: ${trace.rrf_top5 ? trace.rrf_top5.length : 0}
+                        </div>
+                    </div>
+                    <div class="trace-step">
+                        <div class="trace-step-name">
+                            <span>2. Cross-Encoder Reranking</span>
+                            <span>${lat.reranking ? lat.reranking + 'ms' : 'N/A'}</span>
+                        </div>
+                        <div class="trace-step-details">
+                            Output top candidates: ${trace.reranker_top6 ? trace.reranker_top6.length : 0}
+                        </div>
+                    </div>
+                    <div class="trace-step">
+                        <div class="trace-step-name">
+                            <span>3. Confidence Scoring</span>
+                            <span>${lat.scoring ? lat.scoring + 'ms' : 'N/A'}</span>
+                        </div>
+                        <div class="trace-step-details">
+                            Threshold ≥ 0.45 | Passed: ${trace.chunks_passed_threshold || 0} | Blocked: <strong>${trace.insufficient_evidence}</strong>
+                        </div>
+                    </div>
+                    <div class="trace-step">
+                        <div class="trace-step-name">
+                            <span>4. LLM Generation</span>
+                            <span>${lat.generation ? lat.generation + 'ms' : 'N/A'}</span>
+                        </div>
+                        <div class="trace-step-details">
+                            Model: <code style="font-size: 0.78rem;">${trace.llm_model_used || 'skipped'}</code>
+                        </div>
+                    </div>
+                    <div class="trace-step">
+                        <div class="trace-step-name">
+                            <span>5. Post-Generation Evaluation</span>
+                            <span>${lat.evaluation ? lat.evaluation + 'ms' : 'N/A'}</span>
+                        </div>
+                        <div class="trace-step-details">
+                            Phantom citations: <span style="color: ${trace.invalid_citations && trace.invalid_citations.length > 0 ? 'var(--accent-danger)' : 'var(--accent-success)'}">${trace.invalid_citations ? trace.invalid_citations.length : 0}</span> |
+                            Ungrounded: <span style="color: ${trace.ungrounded_sentences && trace.ungrounded_sentences.length > 0 ? 'var(--accent-warning)' : 'var(--accent-success)'}">${trace.ungrounded_sentences ? trace.ungrounded_sentences.length : 0}</span>
+                        </div>
+                    </div>
+                    <div style="font-weight: 600; color: #fff; margin-top: 0.5rem; text-align: right; font-size: 0.85rem;">
+                        Total: ${trace.total_latency_ms}ms
+                    </div>
+                `;
+            } catch (e) {
+                timeline.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 1rem 0;">Failed to load trace data.</div>';
+            }
+        }
+
+        function closeTrace(event) {
+            if (event.target === document.getElementById("trace-overlay")) {
+                closeTraceModal();
+            }
+        }
+
+        function closeTraceModal() {
+            document.getElementById("trace-overlay").classList.remove("open");
+        }
+
+        function scrollToBottom() {
+            const chatArea = document.getElementById("chat-area");
+            requestAnimationFrame(() => {
+                chatArea.scrollTop = chatArea.scrollHeight;
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
